@@ -78,6 +78,7 @@
     ];
 
     const CATEGORY_PRESETS = [
+      '🎄 Festliches Weihnachts-Spezial',
       '🥨 München-Spezial',
       '🦌 Alles rund um die Rentiere',
       '🧠 Wer weiß denn sowas? • Wahr oder Falsch',
@@ -85,10 +86,124 @@
       '🎯 Wer weiß denn sowas? • Multiple Choice'
     ];
 
-    // Alle 15 Fragen inklusive Themenblock-Ankündigungen
+    // Alle 25 Fragen (10 Weihnachtsfragen + 15 "Wer weiß denn sowas?"-Fragen) inklusive Themenblock-Ankündigungen
     const DEFAULT_QUESTIONS = [
       // ==========================================
-      // THEMENBLOCK 1: WER WEISS DENN SOWAS? – WAHR ODER FALSCH
+      // THEMENBLOCK 1: FESTLICHES WEIHNACHTS-SPEZIAL (Q1 - Q10)
+      // ==========================================
+      {
+        id: 'q1',
+        category: '🎄 Festliches Weihnachts-Spezial',
+        categorySubtitle: 'Zum Aufwärmen: Klassiker, Traditionen & weihnachtliches Wissen!',
+        type: 'mc',
+        text: 'Wie heißt das berühmteste Rentier mit der leuchtend roten Nase?',
+        timeLimit: 20,
+        options: ['Blitzen', 'Rudolph', 'Donner', 'Olaf'],
+        correctIndex: 1,
+        explanation: 'Rudolph the Red-Nosed Reindeer wurde 1939 von Robert L. May erfunden.'
+      },
+      {
+        id: 'q2',
+        category: '🎄 Festliches Weihnachts-Spezial',
+        categorySubtitle: 'Zum Aufwärmen: Klassiker, Traditionen & weihnachtliches Wissen!',
+        type: 'tf',
+        text: 'Wahr oder Falsch: Der moderne rot-weiße Weihnachtsmann wurde ursprünglich von Coca-Cola erfunden.',
+        timeLimit: 15,
+        options: ['Wahr', 'Falsch'],
+        correctIndex: 1,
+        explanation: 'Falsch! Es gab schon vorher rot-weiße Darstellungen, Coca-Cola machte das Design ab 1931 nur weltweit bekannt.'
+      },
+      {
+        id: 'q3',
+        category: '🎄 Festliches Weihnachts-Spezial',
+        categorySubtitle: 'Zum Aufwärmen: Klassiker, Traditionen & weihnachtliches Wissen!',
+        type: 'estimate',
+        text: 'Schätzfrage: In welchem Jahr wurde das berühmte Weihnachtslied „Stille Nacht, heilige Nacht“ zum ersten Mal aufgeführt?',
+        timeLimit: 25,
+        correctNumber: 1818,
+        tolerance: 50,
+        explanation: 'Es wurde am 24. Dezember 1818 in Oberndorf bei Salzburg uraufgeführt!'
+      },
+      {
+        id: 'q4',
+        category: '🎄 Festliches Weihnachts-Spezial',
+        categorySubtitle: 'Zum Aufwärmen: Klassiker, Traditionen & weihnachtliches Wissen!',
+        type: 'mc',
+        text: 'Wohin fliegt die Familie McCallister im Filmklassiker „Kevin – Allein zu Haus“ (Teil 1) in den Weihnachtsurlaub?',
+        timeLimit: 20,
+        options: ['London', 'Rom', 'Paris', 'Miami'],
+        correctIndex: 2,
+        explanation: 'Die Familie fliegt nach Paris, während Kevin versehentlich in Chicago vergessen wird.'
+      },
+      {
+        id: 'q5',
+        category: '🎄 Festliches Weihnachts-Spezial',
+        categorySubtitle: 'Zum Aufwärmen: Klassiker, Traditionen & weihnachtliches Wissen!',
+        type: 'mc',
+        text: 'Welches Land schenkt der Stadt London seit 1947 jedes Jahr den großen Weihnachtsbaum am Trafalgar Square?',
+        timeLimit: 20,
+        options: ['Norwegen', 'Schweden', 'Deutschland', 'Kanada'],
+        correctIndex: 0,
+        explanation: 'Norwegen schenkt den Baum als Dank für die britische Unterstützung im Zweiten Weltkrieg.'
+      },
+      {
+        id: 'q6',
+        category: '🎄 Festliches Weihnachts-Spezial',
+        categorySubtitle: 'Zum Aufwärmen: Klassiker, Traditionen & weihnachtliches Wissen!',
+        type: 'estimate',
+        text: 'Schätzfrage: Wie viele Nadeln hat eine durchschnittliche, 2 Meter große Nordmanntanne ungefähr (in Tausend)?',
+        timeLimit: 25,
+        correctNumber: 300,
+        tolerance: 150,
+        explanation: 'Eine etwa 2 Meter hohe Tanne trägt rund 250.000 bis 350.000 (also ca. 300 Tausend) Nadeln!'
+      },
+      {
+        id: 'q7',
+        category: '🎄 Festliches Weihnachts-Spezial',
+        categorySubtitle: 'Zum Aufwärmen: Klassiker, Traditionen & weihnachtliches Wissen!',
+        type: 'tf',
+        text: 'Wahr oder Falsch: Das Lied „Jingle Bells“ wurde ursprünglich gar nicht für Weihnachten, sondern für Thanksgiving geschrieben.',
+        timeLimit: 15,
+        options: ['Wahr', 'Falsch'],
+        correctIndex: 0,
+        explanation: 'Wahr! James Lord Pierpont schrieb „One Horse Open Sleigh“ 1857 eigentlich für das Erntedankfest.'
+      },
+      {
+        id: 'q8',
+        category: '🎄 Festliches Weihnachts-Spezial',
+        categorySubtitle: 'Zum Aufwärmen: Klassiker, Traditionen & weihnachtliches Wissen!',
+        type: 'mc',
+        text: 'Welches Gewürz gehört klassischerweise NICHT in ein traditionelles Nürnberger Lebkuchengewürz?',
+        timeLimit: 20,
+        options: ['Kardamom', 'Piment', 'Kurkuma', 'Muskatblüte'],
+        correctIndex: 2,
+        explanation: 'Zimt, Nelken, Piment, Kardamom, Koriander, Ingwer und Muskat gehören hinein – Kurkuma jedoch nicht.'
+      },
+      {
+        id: 'q9',
+        category: '🎄 Festliches Weihnachts-Spezial',
+        categorySubtitle: 'Zum Aufwärmen: Klassiker, Traditionen & weihnachtliches Wissen!',
+        type: 'mc',
+        text: 'Was feiern die Menschen in Japan traditionell am Weihnachtsabend mit einem überraschenden Festmahl?',
+        timeLimit: 20,
+        options: ['Sushi-Pyramide', 'Hähnchen von KFC', 'Pizza Hawaii', 'Ramen-Fondue'],
+        correctIndex: 1,
+        explanation: 'Durch eine legendäre Kampagne von 1974 bestellen Millionen Japaner an Weihnachten KFC!'
+      },
+      {
+        id: 'q10',
+        category: '🎄 Festliches Weihnachts-Spezial',
+        categorySubtitle: 'Zum Aufwärmen: Klassiker, Traditionen & weihnachtliches Wissen!',
+        type: 'estimate',
+        text: 'Schätzfrage: Wie viele Schokoladen-Weihnachtsmänner werden jedes Jahr allein in Deutschland produziert (in Millionen)?',
+        timeLimit: 25,
+        correctNumber: 160,
+        tolerance: 60,
+        explanation: 'Rund 150 bis 165 Millionen Schoko-Weihnachtsmänner werden jährlich in Deutschland hergestellt!'
+      },
+
+      // ==========================================
+      // THEMENBLOCK 2: WER WEISS DENN SOWAS? – WAHR ODER FALSCH
       // ==========================================
       {
         id: 'wwds_1',
@@ -430,7 +545,7 @@
       // Fragenkatalog aus LocalStorage laden oder Standard-Fragen nutzen
       const [questions, setQuestions] = useState(() => {
         try {
-          const saved = localStorage.getItem('xmas_quiz_custom_questions_v3');
+          const saved = localStorage.getItem('xmas_quiz_custom_questions_v4');
           if (saved) {
             const parsed = JSON.parse(saved);
             if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -1021,7 +1136,7 @@
       const saveCustomQuestions = (updated) => {
         setQuestions(updated);
         try {
-          localStorage.setItem('xmas_quiz_custom_questions_v3', JSON.stringify(updated));
+          localStorage.setItem('xmas_quiz_custom_questions_v4', JSON.stringify(updated));
         } catch (e) {}
         showToast('Fragenkatalog gespeichert!');
       };
@@ -2057,7 +2172,7 @@
                     onClick={() => saveCustomQuestions(DEFAULT_QUESTIONS)}
                     className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white border border-white/15"
                   >
-                    Deine 15 Fragen wiederherstellen
+                    Alle 25 Standard-Fragen laden
                   </button>
                   <button
                     onClick={exportQuestionsJson}
