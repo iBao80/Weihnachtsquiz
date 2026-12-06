@@ -20,7 +20,7 @@
   <!-- Babel für JSX direkt im Browser -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-  <!-- PeerJS für kostenlose Echtzeit-Verbindung zwischen Host-Laptop & Smartphones (ohne Datenbank-Account!) -->
+  <!-- PeerJS für kostenlose Echtzeit-Verbindung zwischen Host-Laptop & Smartphones -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
   <style>
@@ -77,6 +77,15 @@
       { bg: 'bg-emerald-600 hover:bg-emerald-500', border: 'border-emerald-800', shape: '■', name: 'Grün' }
     ];
 
+    const CATEGORY_PRESETS = [
+      '🥨 München-Spezial',
+      '🦌 Alles rund um die Rentiere',
+      '🧠 Wer weiß denn sowas? • Wahr oder Falsch',
+      '🔢 Wer weiß denn sowas? • Schätzfragen',
+      '🎯 Wer weiß denn sowas? • Multiple Choice'
+    ];
+
+    // Alle 15 Fragen inklusive Themenblock-Ankündigungen
     const DEFAULT_QUESTIONS = [
       // ==========================================
       // THEMENBLOCK 1: WER WEISS DENN SOWAS? – WAHR ODER FALSCH
@@ -256,14 +265,6 @@
       }
     ];
 
-    const CATEGORY_PRESETS = [
-      '🥨 München-Spezial',
-      '🦌 Alles rund um die Rentiere',
-      '🧠 Wer weiß denn sowas? • Wahr oder Falsch',
-      '🔢 Wer weiß denn sowas? • Schätzfragen',
-      '🎯 Wer weiß denn sowas? • Multiple Choice'
-    ];
-
     // ==========================================
     // 2. WEB-AUDIO SOUND ENGINE
     // ==========================================
@@ -429,7 +430,7 @@
       // Fragenkatalog aus LocalStorage laden oder Standard-Fragen nutzen
       const [questions, setQuestions] = useState(() => {
         try {
-          const saved = localStorage.getItem('xmas_quiz_custom_questions_v2');
+          const saved = localStorage.getItem('xmas_quiz_custom_questions_v3');
           if (saved) {
             const parsed = JSON.parse(saved);
             if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -441,7 +442,7 @@
       // Live-Multiplayer State (PeerJS WebRTC Echtzeit-Raum)
       const [roomPin, setRoomPin] = useState('');
       const [roomData, setRoomData] = useState(null);
-      const [peerStatus, setPeerStatus] = useState('idle'); // 'connecting' | 'ready' | 'error'
+      const [peerStatus, setPeerStatus] = useState('idle');
       const [joinPinInput, setJoinPinInput] = useState('');
       const [playerName, setPlayerName] = useState('');
       const [playerAvatar, setPlayerAvatar] = useState(AVATARS[0]);
@@ -501,7 +502,7 @@
         showToast(msg);
       };
 
-      // Automatische Erkennung der aktuellen GitHub-Pages URL + ?pin=XXXXXX
+      // Automatische Erkennung der aktuellen URL + ?pin=XXXXXX
       const fullJoinUrl = useMemo(() => {
         if (typeof window === 'undefined') return '';
         const url = new URL(window.location.href);
@@ -579,7 +580,6 @@
             conn.on('data', (msg) => {
               if (!msg || !roomStateRef.current) return;
 
-              // Spieler tritt der Lobby bei
               if (msg.type === 'JOIN') {
                 hostConnectionsRef.current[msg.playerId] = conn;
                 sound.playJoin();
@@ -600,7 +600,6 @@
                 broadcastRoomState(current);
               }
 
-              // Spieler sendet Antwort
               if (msg.type === 'ANSWER') {
                 const current = { ...roomStateRef.current };
                 const p = current.players[msg.playerId];
@@ -629,7 +628,6 @@
         }
       };
 
-      // Demo-Wichtel (Bot) in die Lobby setzen
       const addDemoBotToLobby = () => {
         if (!roomStateRef.current) return;
         sound.playJoin();
@@ -734,11 +732,6 @@
           questionStartTime: now
         });
         triggerBotAnswers(qIndex);
-      };
-        setTimeLeft(next.questions[0]?.timeLimit || 20);
-        broadcastRoomState(next);
-        setView('host_game');
-        triggerBotAnswers(0);
       };
 
       const handleHostRevealAnswer = () => {
@@ -1028,7 +1021,7 @@
       const saveCustomQuestions = (updated) => {
         setQuestions(updated);
         try {
-          localStorage.setItem('xmas_quiz_custom_questions_v2', JSON.stringify(updated));
+          localStorage.setItem('xmas_quiz_custom_questions_v3', JSON.stringify(updated));
         } catch (e) {}
         showToast('Fragenkatalog gespeichert!');
       };
@@ -1177,7 +1170,7 @@
         <div className="relative z-10 max-w-6xl mx-auto px-4 py-8 sm:py-12">
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-sm font-medium mb-4">
-              ✨ Festliches Live-Quiz mit QR-Code & Geschwindigkeits-Bonus
+              ✨ Festliches Live-Quiz mit QR-Code, Themenblöcken & Speed-Bonus
             </div>
             <h2 className="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 mb-4">
               Weihnachts-Quiz Show
@@ -1252,7 +1245,7 @@
                 </p>
                 <div className="bg-black/30 rounded-2xl p-4 border border-white/10 space-y-2 text-sm text-red-100 mb-6">
                   <div>✅ Automatischer QR-Code für alle Handys</div>
-                  <div>✅ Echtzeit-Synchronisation ohne Anmeldung</div>
+                  <div>✅ Themenblock-Ankündigungen wie im TV</div>
                   <div>✅ Bis zu 1.000 Punkte + Speed-Bonus</div>
                 </div>
               </div>
@@ -1289,9 +1282,9 @@
                   <span className="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold uppercase">
                     ✏️ {questions.length} Fragen aktiv
                   </span>
-                  <h3 className="text-xl font-extrabold text-white mt-2 mb-2">Fragen-Editor</h3>
+                  <h3 className="text-xl font-extrabold text-white mt-2 mb-2">Fragen- & Themenblock-Editor</h3>
                   <p className="text-amber-100/80 text-sm mb-4">
-                    Passe die Weihnachtsfragen an oder ergänze eigene Team-Insider!
+                    Bearbeite deine Fragen, Antworten & Themenblöcke (München, Rentiere, Wer weiß denn sowas?)!
                   </p>
                 </div>
                 <button
@@ -1329,6 +1322,97 @@
                   <div className="mt-3 flex gap-2">
                     <button
                       onClick={() => setQrZoomModal(true)}
+                      className="px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-200 text-xs font-bold border border-amber-400/40"
+                    >
+                      🔍 Vollbild-QR
+                    </button>
+                    <button
+                      onClick={() => copyToClipboard(fullJoinUrl, 'Direkt-Beitritts-Link kopiert!')}
+                      className="px-3 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold border border-white/15"
+                    >
+                      📋 Link kopieren
+                    </button>
+                  </div>
+                </div>
+
+                {/* PIN & Lobby Status */}
+                <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+                  <div>
+                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 ${
+                      peerStatus === 'ready' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-300'
+                    }`}>
+                      {peerStatus === 'ready' ? '🟢 Live-Raum bereit für Smartphones' : '⏳ Verbinde Live-Raum...'}
+                    </span>
+                    <h2 className="text-2xl sm:text-3xl font-black text-white">
+                      QR-Code scannen & ohne PIN-Eingabe mitspielen!
+                    </h2>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center gap-4">
+                    <div className="w-full sm:w-auto flex-1 bg-black/55 border-4 border-amber-400 rounded-3xl px-6 py-4 text-center">
+                      <div className="text-xs uppercase tracking-widest text-amber-200/80 font-bold">
+                        SPIEL-PIN:
+                      </div>
+                      <div className="font-mono text-5xl sm:text-6xl font-black tracking-widest text-amber-300">
+                        {roomPin}
+                      </div>
+                    </div>
+
+                    <div className="flex sm:flex-col gap-2 w-full sm:w-auto">
+                      <button
+                        onClick={addDemoBotToLobby}
+                        className="px-4 py-2.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 text-xs sm:text-sm font-bold border border-amber-400/40"
+                      >
+                        + Test-Wichtel (Bot)
+                      </button>
+                      <button
+                        onClick={() => sound.playJingleBellsMotif()}
+                        className="px-4 py-2 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 text-xs font-bold border border-emerald-400/30"
+                      >
+                        🔔 Jingle abspielen
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Spieler-Liste */}
+              <div className="mb-8">
+                <div className="text-center text-lg font-bold text-emerald-200 mb-4">
+                  👥 Beigetretene Spieler in der Lobby ({playersList.length})
+                </div>
+                {playersList.length === 0 ? (
+                  <div className="py-10 px-4 rounded-2xl bg-black/25 border border-dashed border-white/20 text-center text-white/70">
+                    Scanne jetzt den QR-Code mit dem Smartphone oder klicke auf <strong>„+ Test-Wichtel (Bot)“</strong>!
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    {playersList.map((p) => (
+                      <div key={p.id} className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/15 border border-amber-300/40 text-white font-bold shadow-lg">
+                        <span className="text-2xl">{p.avatar}</span>
+                        <span>{p.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="text-center">
+                <button
+                  onClick={startHostGame}
+                  className="px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-red-950 font-black text-xl shadow-xl"
+                >
+                  ▶ Quiz jetzt starten ({questions.length} Fragen)
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // ==========================================
+      // RENDER: THEMENBLOCK-ANKÜNDIGUNG (TV-INTRO)
+      // ==========================================
       const renderCategoryIntroCard = (question, qIndex, totalQ, allQuestions, onStartBlock) => {
         const blockTitle = question?.category || 'Neue Quiz-Runde';
         const blockSubtitle = question?.categorySubtitle || 'Macht euch bereit für den nächsten Themenblock!';
@@ -1374,51 +1458,8 @@
         );
       };
 
-      const renderHostGame = () => {
-        if (!roomData) return null;
-        const status = roomData.status;
-        const qIndex = roomData.currentQuestionIndex || 0;
-        const totalQ = roomData.questions?.length || 0;
-        const currentQ = roomData.questions?.[qIndex];
-        const playersList = Object.values(roomData.players || {});
-        const answeredCount = playersList.filter(p => p.lastAnsweredQ === qIndex).length;
-
-        if (status === 'podium') return renderPodium(getSortedPlayers(playersList));
-        if (status === 'leaderboard') return renderLeaderboard(getSortedPlayers(playersList), qIndex + 1, totalQ, handleHostNextStep);
-        if (status === 'category_intro') {
-          return renderCategoryIntroCard(currentQ, qIndex, totalQ, roomData.questions, startCurrentQuestionAfterIntro);
-        }
-        if (!currentQ) return null;
-
-        return (
-          <div className="relative z-10 max-w-6xl mx-auto px-4 py-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-black/40 border border-white/15 rounded-2xl p-4">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="px-3.5 py-1.5 rounded-xl bg-amber-500 text-red-950 font-black text-sm">
-                  Frage {qIndex + 1} / {totalQ}
-                </span>
-                {currentQ.category && (
-                  <span className="px-3 py-1 rounded-xl bg-emerald-900/90 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-bold">
-                    {currentQ.category}
-                  </span>
-                )}
-              </div>
-
-              <div className="text-center">
-                <button
-                  onClick={startHostGame}
-                  className="px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-red-950 font-black text-xl shadow-xl"
-                >
-                  ▶ Quiz jetzt starten ({questions.length} Fragen)
-                </button>
-              </div>
-            </div>
-          </div>
-        );
-      };
-
       // ==========================================
-      // RENDER: HOST GAME & SPIELER SCREEN
+      // RENDER: RANGLISTE & SIEGERPODEST
       // ==========================================
       const renderLeaderboard = (sortedPlayers, currentRound, totalRounds, onNext) => (
         <div className="relative z-10 max-w-3xl mx-auto px-4 py-8">
@@ -1505,6 +1546,9 @@
         );
       };
 
+      // ==========================================
+      // RENDER: HOST GAME & SPIELER SCREEN
+      // ==========================================
       const renderHostGame = () => {
         if (!roomData) return null;
         const status = roomData.status;
@@ -1516,19 +1560,31 @@
 
         if (status === 'podium') return renderPodium(getSortedPlayers(playersList));
         if (status === 'leaderboard') return renderLeaderboard(getSortedPlayers(playersList), qIndex + 1, totalQ, handleHostNextStep);
+        if (status === 'category_intro') {
+          return renderCategoryIntroCard(currentQ, qIndex, totalQ, roomData.questions, startCurrentQuestionAfterIntro);
+        }
         if (!currentQ) return null;
 
         return (
           <div className="relative z-10 max-w-6xl mx-auto px-4 py-6">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-black/40 border border-white/15 rounded-2xl p-4">
-              <span className="px-3.5 py-1.5 rounded-xl bg-amber-500 text-red-950 font-black text-sm">
-                Frage {qIndex + 1} / {totalQ}
-              </span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="px-3.5 py-1.5 rounded-xl bg-amber-500 text-red-950 font-black text-sm">
+                  Frage {qIndex + 1} / {totalQ}
+                </span>
+                {currentQ.category && (
+                  <span className="px-3 py-1 rounded-xl bg-emerald-900/90 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-bold">
+                    {currentQ.category}
+                  </span>
+                )}
+              </div>
+
               {status === 'question' && (
                 <div className="px-5 py-2 rounded-2xl font-mono text-3xl font-black bg-emerald-950 text-amber-300 border border-amber-400/50">
                   ⏱ {timeLeft}s
                 </div>
               )}
+
               <div className="flex items-center gap-4">
                 <div className="text-right">
                   <div className="text-xs text-white/60 uppercase font-bold">Antworten</div>
@@ -1581,11 +1637,25 @@
             {currentQ.type === 'estimate' && (
               <div className="bg-emerald-950/90 border-2 border-amber-400/50 rounded-3xl p-8 text-center mb-6">
                 {status === 'question' ? (
-                  <h3 className="text-2xl font-extrabold text-amber-300">🔢 Tippt eure Schätzung jetzt auf dem Handy ein!</h3>
+                  <div>
+                    <h3 className="text-2xl font-extrabold text-amber-300 mb-1">🔢 Tippt eure Schätzung jetzt auf dem Handy ein!</h3>
+                    <p className="text-emerald-200 text-sm">Toleranzbereich für volle/teilweise Punkte: ±{currentQ.tolerance}</p>
+                  </div>
                 ) : (
                   <div>
                     <div className="text-xs uppercase text-amber-300 font-bold">Exakte Lösung:</div>
-                    <div className="text-5xl font-black text-white mb-4">{currentQ.correctNumber}</div>
+                    <div className="text-5xl font-black text-white mb-5">{currentQ.correctNumber}</div>
+                    <div className="flex flex-wrap justify-center gap-3">
+                      {playersList
+                        .filter(p => p.lastAnsweredQ === qIndex)
+                        .map(p => (
+                          <div key={p.id} className="px-4 py-2 rounded-xl bg-black/40 border border-white/15 text-sm">
+                            <span>{p.avatar}</span> <strong>{p.name}:</strong>{' '}
+                            <span className="text-amber-300 font-mono font-bold">{p.lastAnswer}</span>{' '}
+                            <span className="text-emerald-400 font-bold">(+{p.lastPoints} Pkt.)</span>
+                          </div>
+                        ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -1737,6 +1807,15 @@
               }}
               className="flex flex-col sm:flex-row gap-3 mb-6"
             >
+              <select
+                value={newTeamAvatar.id}
+                onChange={(e) => setNewTeamAvatar(AVATARS.find(a => a.id === e.target.value) || AVATARS[0])}
+                className="px-3 py-2.5 rounded-xl bg-emerald-900 text-white font-bold border border-white/20 text-lg"
+              >
+                {AVATARS.map(av => (
+                  <option key={av.id} value={av.id}>{av.emoji} {av.name}</option>
+                ))}
+              </select>
               <input
                 type="text"
                 value={newTeamName}
@@ -1815,20 +1894,75 @@
             </div>
 
             {(currentQ.type === 'mc' || currentQ.type === 'tf') && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 {currentQ.options.map((opt, idx) => {
                   const color = currentQ.type === 'tf' ? (idx === 0 ? KAHOOT_COLORS[1] : KAHOOT_COLORS[0]) : KAHOOT_COLORS[idx % 4];
+                  const isCorrect = Number(currentQ.correctIndex) === idx;
                   return (
                     <button
                       key={idx}
                       disabled={phase !== 'question'}
                       onClick={() => recordLocalTeamAnswer(activeTeamId, idx)}
-                      className={`rounded-2xl p-6 border-b-8 flex items-center justify-between text-white ${color.bg} ${color.border}`}
+                      className={`rounded-2xl p-6 border-b-8 flex items-center justify-between text-white ${color.bg} ${color.border} ${
+                        phase === 'reveal' && !isCorrect ? 'opacity-35' : ''
+                      } ${phase === 'reveal' && isCorrect ? 'ring-4 ring-amber-300' : ''}`}
                     >
                       <span className="text-xl font-extrabold">{color.shape} {opt}</span>
+                      {phase === 'reveal' && isCorrect && <span className="text-2xl font-black">✓</span>}
                     </button>
                   );
                 })}
+              </div>
+            )}
+
+            {currentQ.type === 'estimate' && (
+              <div className="bg-emerald-950/90 border-2 border-amber-400/50 rounded-3xl p-6 text-center mb-6">
+                {phase === 'question' ? (
+                  <div className="max-w-md mx-auto space-y-3">
+                    <p className="text-amber-200 font-bold text-sm">
+                      Schätzung für {localTeams.find(t => t.id === activeTeamId)?.name}:
+                    </p>
+                    <div className="flex gap-2">
+                      <input
+                        type="number"
+                        step="any"
+                        value={estimateInput}
+                        onChange={(e) => setEstimateInput(e.target.value)}
+                        placeholder="Schätzwert..."
+                        className="flex-1 px-4 py-3 rounded-xl bg-black/50 border border-amber-400 text-white font-mono text-xl font-bold text-center"
+                      />
+                      <button
+                        onClick={() => {
+                          if (estimateInput.trim() !== '') {
+                            recordLocalTeamAnswer(activeTeamId, estimateInput.trim());
+                            setEstimateInput('');
+                          }
+                        }}
+                        className="px-6 py-3 rounded-xl bg-amber-400 text-red-950 font-black"
+                      >
+                        Speichern
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="text-sm text-amber-300 font-bold uppercase">Richtige Antwort:</div>
+                    <div className="text-5xl font-black text-white mb-4">{currentQ.correctNumber}</div>
+                    <div className="flex flex-wrap justify-center gap-3">
+                      {localTeams.map(t => (
+                        <div key={t.id} className="px-4 py-2 rounded-xl bg-black/40 border border-white/10 text-sm">
+                          {t.avatar} <strong>{t.name}:</strong> {teamAnswers[t.id]?.answer ?? '–'} (+{t.lastPoints} Pkt.)
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {phase === 'reveal' && currentQ.explanation && (
+              <div className="bg-amber-500/20 border-2 border-amber-400/50 rounded-2xl p-4 text-center text-amber-100 font-medium">
+                💡 {currentQ.explanation}
               </div>
             )}
           </div>
@@ -1847,6 +1981,9 @@
           const opts = [...(updated[qIdx].options || ['Antwort A', 'Antwort B', 'Antwort C', 'Antwort D'])];
           opts[optIdx] = text;
           updated[qIdx] = { ...updated[qIdx], options: opts };
+          setQuestions(updated);
+        };
+
         const addNewQuestion = (type, presetCategory = '') => {
           sound.playClick();
           const lastCategory = presetCategory || questions[questions.length - 1]?.category || '🥨 München-Spezial';
@@ -1944,7 +2081,7 @@
               <div className="space-y-6 mb-8">
                 {questions.map((q, idx) => (
                   <div key={q.id || idx} className="bg-white/5 border border-white/15 rounded-2xl p-5 space-y-4">
-                    {/* Kopfzeile der Frage: Nummer, Typ, Zeitlimit, Sortieren & Löschen */}
+                    {/* Kopfzeile der Frage */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="px-3 py-1 rounded-lg bg-amber-500 text-red-950 font-black text-xs">
@@ -1990,6 +2127,36 @@
                           <option value={45}>⏱ 45 Sek.</option>
                         </select>
                       </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => moveQuestion(idx, -1)}
+                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold"
+                          title="Nach oben schieben"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveQuestion(idx, 1)}
+                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold"
+                          title="Nach unten schieben"
+                        >
+                          ↓
+                        </button>
+                        {questions.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => saveCustomQuestions(questions.filter((_, i) => i !== idx))}
+                            className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/40 text-red-300 text-xs font-bold ml-1"
+                          >
+                            Löschen
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
                     {/* Themenblock / Kategorie Zuordnung */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-emerald-950/50 p-3 rounded-xl border border-emerald-400/25">
                       <div>
